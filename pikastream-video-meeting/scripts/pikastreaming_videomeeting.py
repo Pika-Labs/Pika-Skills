@@ -63,17 +63,22 @@ def eprint(*a):
     print(*a, file=sys.stderr)
 
 
-def get_api_config() -> tuple[str, dict[str, str]]:
-    """Return (api_base, headers) using DevKey."""
+def get_api_config(agent_key: str | None = None) -> tuple[str, dict[str, str]]:
+    """Return (api_base, headers) using AgentKey when provided, otherwise DevKey."""
     base_url = os.environ.get("PIKA_API_BASE_URL", DEFAULT_API_BASE).rstrip("/")
     api_base = f"{base_url}/proxy/realtime"
 
-    dev_key = os.environ.get("PIKA_DEV_KEY", "").strip()
-    if not dev_key:
-        eprint("Error: PIKA_DEV_KEY is required. Get one at https://www.pika.me/dev/login")
-        sys.exit(1)
+    resolved_agent_key = (agent_key or os.environ.get("PIKA_AGENT_KEY", "")).strip()
+    if resolved_agent_key:
+        auth_header = f"AgentKey {resolved_agent_key}"
+    else:
+        dev_key = os.environ.get("PIKA_DEV_KEY", "").strip()
+        if not dev_key:
+            eprint("Error: PIKA_DEV_KEY or PIKA_AGENT_KEY is required. Get one at https://www.pika.me/dev/login")
+            sys.exit(1)
+        auth_header = f"DevKey {dev_key}"
     headers = {
-        "Authorization": f"DevKey {dev_key}",
+        "Authorization": auth_header,
         "X-Skill-Name": "pikastream-video-meeting",
         **get_sender_headers(),
     }
@@ -219,11 +224,13 @@ def ensure_funded(min_balance: int = 100, poll_interval: int = 10, poll_timeout:
 
 
 def cmd_join(args):
-    api_base, auth_headers = get_api_config()
+    agent_key = getattr(args, "agent_key", None)
+    api_base, auth_headers = get_api_config(agent_key=agent_key)
 
-    # MANDATORY: full funding pipeline before every join
-    if not ensure_funded(min_balance=100):
-        return 6
+    # MANDATORY: full funding pipeline before every DevKey join
+    if not (agent_key or os.environ.get("PIKA_AGENT_KEY", "").strip()):
+        if not ensure_funded(min_balance=100):
+            return 6
 
     platform = args.platform or infer_platform(args.meet_url)
     if not platform:
@@ -269,21 +276,38 @@ def cmd_join(args):
         voice = args.voice_id or DEFAULT_VOICE
         mime = mimetypes.guess_type(str(img))[0] or "application/octet-stream"
 
-        with img.open("rb") as fh:
+        agent_id = getattr(args, "agent_id", None) or os.environ.get("PIKA_AGENT_ID", "").strip()
+        if agent_id:
             resp = requests.post(
                 f"{api_base}/meeting-session",
-                headers=auth_headers,
-                files={"image": (img.name, fh, mime)},
-                data={
-                    "voice_id": voice,
+                headers={**auth_headers, "Content-Type": "application/json"},
+                json={
+                    "agent_id": agent_id,
                     "meet_url": args.meet_url,
                     "bot_name": args.bot_name,
                     "platform": platform,
+                    "voice_id": voice,
                     **({"meeting_password": args.meeting_password} if args.meeting_password else {}),
                     **({"system_prompt": system_prompt} if system_prompt else {}),
                 },
                 timeout=180,
             )
+        else:
+            with img.open("rb") as fh:
+                resp = requests.post(
+                    f"{api_base}/meeting-session",
+                    headers=auth_headers,
+                    files={"image": (img.name, fh, mime)},
+                    data={
+                        "voice_id": voice,
+                        "meet_url": args.meet_url,
+                        "bot_name": args.bot_name,
+                        "platform": platform,
+                        **({"meeting_password": args.meeting_password} if args.meeting_password else {}),
+                        **({"system_prompt": system_prompt} if system_prompt else {}),
+                    },
+                    timeout=180,
+                )
     finally:
         if tmp_image and tmp_image.exists():
             tmp_image.unlink(missing_ok=True)
@@ -600,6 +624,8 @@ def main():
     j.add_argument("--system-prompt", help="System prompt text for the meeting bot")
     j.add_argument("--system-prompt-file", help="Path to file containing fallback system prompt")
     j.add_argument("--image")
+    j.add_argument("--agent-id", help="Agent ID for JSON meeting-session path")
+    j.add_argument("--agent-key", help="AgentKey for legacy multipart auth")
     j.add_argument("--timeout-sec", type=int, default=90)
 
     lv = sub.add_parser("leave")
