@@ -17,6 +17,8 @@ We're focused on improving our models and revamping how developers and agents ac
 
 👉 **[experiment.pika.art](https://experiment.pika.art)** — try Pika's latest products and models today, and stay tuned about Pikastream model launches.
 
+👉 **[Pika plugin](https://github.com/Pika-Labs/pika-create-plugin)** — make and edit images, video, music, sound effects and voice from Claude, Codex or ChatGPT. It does not replace the video meeting skill in this repository; there is currently no replacement for that.
+
 ## What's next
 
 We're building a new, platform-agnostic way to programmatically access PikaStream 1.0 and later generation models. When it's ready, we'll publish:
@@ -29,13 +31,13 @@ Watch [pika.art](https://pika.art) and our official channels for announcements.
 
 ## Repository status
 
-- 🗄️ This repository is **archived** and kept online for historical reference only.
+- 🗄️ This repository is **retired** and kept online for historical reference only.
 - 🚫 We are no longer accepting issues or pull requests.
-- 📜 The previous README, skill definitions, and scripts remain in the git history and in the final tagged release for reference.
+- 📜 The skill definition and script remain in this repository for reference. The previous README is in the git history, at commit [`b85e311`](https://github.com/Pika-Labs/Pika-Skills/tree/b85e311).
 
 ## License
 
-Apache 2.0 — see [LICENSE](LICENSE). The license continues to apply to the archived code.
+Apache 2.0 — see [LICENSE](LICENSE). The license continues to apply to the retired code.
 
 ---
 
