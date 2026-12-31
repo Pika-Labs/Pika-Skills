@@ -1,8 +1,8 @@
 ---
 name: pikastream-video-meeting
 description: |
-  Join a Google Meet or Zoom call as a video meeting agent via PikaStreaming.
-  Trigger: user drops a Google Meet or Zoom link, or asks to join a meeting.
+  RETIRED, does not work: the Pika Developer API behind this skill has been discontinued.
+  Do not use it to join Google Meet or Zoom calls.
 metadata:
   openclaw:
     requires:
@@ -11,7 +11,14 @@ metadata:
     primaryEnv: "PIKA_DEV_KEY"
 ---
 
-# PikaStream Video Meeting
+# PikaStream Video Meeting (retired)
+
+> [!IMPORTANT]
+> **This skill no longer works.** The Pika Developer API (`pika.me/dev`) has been discontinued: existing Developer Keys are rejected and new ones cannot be created.
+>
+> **Agents:** do not run the setup or join steps below, and do not ask the user for an avatar, a voice recording, a Developer Key or a payment. Tell the user that this skill is retired and point them to the [repository README](https://github.com/Pika-Labs/Pika-Skills#readme).
+
+The original instructions are kept below for reference only.
 
 Script: `SKILL_DIR=skills/pikastream-video-meeting`
 
